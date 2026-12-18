@@ -1,70 +1,64 @@
 import { useState, useEffect } from "react";
 import { themes } from "./themes";
 
-interface Time {
-    hour: number,
-    date: number,
-    month: number,
-    weekday: number
+// Later themes win over earlier ones. Months start at 0, so 11 is december.
+export function themeFor(now: Date): string {
+    const hour = now.getHours();
+    const date = now.getDate();
+    const month = now.getMonth();
+    let theme = themes.Cars;
+
+    // 5 is friday
+    // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getDay
+    if (now.getDay() === 5 && hour >= 15) {
+        theme = themes.Bouncing;
+    }
+    /*
+        15 februari: internationella barncancerdagen.
+        28 december: menlösa barns dag
+        20 november: barnkonventionens dag
+        13 november: hint till barncancerfonden
+    */
+
+    const isNight = hour <= 4 || hour >= 23;
+    const isHalloween = (month === 9 && date >= 30) || (month === 10 && date <= 6);
+    if (isNight || isHalloween) {
+        theme = themes.Ghosts;
+    }
+
+    // 13 && 20-27 december
+    if (month === 11 && (date === 13 || (date >= 20 && date <= 27))) {
+        theme = themes.Gingerbread;
+    }
+
+    // 28 december - 3 january, right after the gingerbreads
+    if ((month === 11 && date >= 28) || (month === 0 && date <= 3)) {
+        theme = themes.Fireworks;
+    }
+
+    return theme;
+}
+
+function currentTheme(): string {
+    // Try a theme while developing: http://localhost:3000/?theme=fireworks
+    if (process.env.NODE_ENV === "development") {
+        const preview = new URLSearchParams(window.location.search).get("theme");
+        if (preview && Object.values(themes).includes(preview)) {
+            return preview;
+        }
+    }
+    return themeFor(new Date());
 }
 
 function useTheme() {
+    const [theme, setTheme] = useState<string>(currentTheme);
 
-    const [theme, setTheme] = useState<string>(themes.Cars);
-    
-    const ghostHour = (time: Time) => {
-        if ((time.hour >= 0 && time.hour <= 4) || time.hour >= 23) {
-            setTheme(themes.Ghosts);
-        } else if (time.month === 9 && (time.date === 30 || time.date === 31)) {
-            setTheme(themes.Ghosts);
-        } else if (time.month === 10 && (time.date >= 1 && time.date <= 6)) {
-            setTheme(themes.Ghosts);
-        }
-    }
-
-    const bouncing = (time: Time) => {
-        // 5 is friday
-        // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getDay
-        if (time.weekday === 5 && time.hour >= 15) {
-            setTheme(themes.Bouncing)
-        }
-
-        /*
-            15 februari: internationella barncancerdagen.
-            28 december: menlösa barns dag
-            20 november: barnkonventionens dag
-            13 november: hint till barncancerfonden
-        */
-    }
-
-    const gingerbread = (time: Time) => {
-        // 13 && 20-27 december
-        if (time.month === 11 && (time.date === 13 || (time.date >= 20 && time.date <= 27))) {
-            setTheme(themes.Gingerbread);
-        }
-    }
-    
     useEffect(() => {
-        const now = new Date();
-        checkTime();
-        setInterval(checkTime, 60000);
-        
-        function checkTime() {
-            const currentTime: Time = {
-                hour: now.getHours(),
-                date: now.getDate(),
-                month: now.getMonth(),
-                weekday: now.getDay()
-            };
-
-            bouncing(currentTime);
-            ghostHour(currentTime);
-            gingerbread(currentTime);
-        }
+        const interval = setInterval(() => setTheme(currentTheme()), 60000);
+        return () => clearInterval(interval);
     }, []);
 
     return theme;
 }
 
 export default useTheme;
-

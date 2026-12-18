@@ -17,7 +17,7 @@ const BridgeSvg = ({ raise, theme }: BridgeSvgInterface) => (
         xmlns="http://www.w3.org/2000/svg"
         className="bridge"
     >
-        {theme === themes.Cars && !raise && <Cars />}
+        {(theme === themes.Cars || theme === themes.Fireworks) && !raise && <Cars />}
         {theme === themes.Ghosts && !raise && <Ghosts />}
         {theme === themes.Bouncing && !raise && <BouncingBalls />}
         {theme === themes.Gingerbread && !raise && <GingerbreadCookies />}
