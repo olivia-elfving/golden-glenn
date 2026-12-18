@@ -6,7 +6,9 @@ import BridgeStatus from './BridgeStatus/BridgeStatus';
 import WebsocketOnline from './Websocket/WebsocketOnline';
 import OpeningTime from './OpeningTimes/OpeningTimes';
 import Onboarding from './Onboarding/Onboarding';
+import Fireworks from './Fireworks/Fireworks';
 import useTheme from './useTheme';
+import { themes } from './themes';
 import './Bridge.css';
 
 const serverUrl = "golden-horde-webhook.onrender.com/";
@@ -75,6 +77,7 @@ function Bridge() {
 
     return (
         <>
+            {theme === themes.Fireworks && <Fireworks />}
             <WebsocketOnline isOnline={isWsOnline} />
             <BridgeStatus raise={raise} />
             <div className="bridge__container">    

@@ -1,0 +1,105 @@
+/* Behind everything else on the page */
+.fireworks {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.firework {
+    position: absolute;
+    overflow: visible;
+    /* Keeps the big ones clear of the text in narrow windows */
+    max-width: 26vw;
+    transform: translate(-50%, -50%);
+}
+
+.firework__rocket, .firework__spark, .firework__glow, .firework__crackle {
+    opacity: 0;
+    animation: var(--duration) var(--delay) infinite;
+}
+
+.firework__rocket {
+    animation-name: firework-rocket;
+    animation-timing-function: ease-out;
+}
+
+.firework__spark {
+    animation-name: firework-spark;
+}
+
+.firework__spark--bursts {
+    animation-name: firework-spark-bursts;
+}
+
+.firework__crackle {
+    animation-name: firework-crackle;
+}
+
+.firework__glow {
+    animation-name: firework-glow;
+}
+
+/* Higher up on phones, so that the text stays readable */
+@media screen and (max-width: 600px) {
+    .fireworks {
+        bottom: 22%;
+    }
+}
+
+@media screen and (max-height: 500px) {
+    .firework {
+        max-width: 100px;
+    }
+}
+
+/* A still sky for visitors who have asked for less motion */
+@media (prefers-reduced-motion: reduce) {
+    .firework__rocket, .firework__spark, .firework__glow, .firework__crackle {
+        animation: none;
+    }
+    .firework__spark {
+        opacity: 0.7;
+        transform: translate(var(--x), var(--y));
+    }
+    .firework__glow {
+        opacity: 0.6;
+    }
+}
+
+@keyframes firework-rocket {
+    0% { transform: translate(0, 320px); opacity: 0; }
+    4% { opacity: 0.9; }
+    17% { opacity: 0.9; }
+    20% { transform: translate(0, 0); opacity: 0; }
+    100% { transform: translate(0, 0); opacity: 0; }
+}
+
+@keyframes firework-spark {
+    0%, 19% { transform: translate(0, 0) scale(0.4); opacity: 0; animation-timing-function: ease-out; }
+    21% { opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+    38% { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; animation-timing-function: ease-in; }
+    58%, 100% { transform: translate(var(--x), calc(var(--y) + 26px)) scale(0.3); opacity: 0; }
+}
+
+/* As above, but goes out where it is instead of falling */
+@keyframes firework-spark-bursts {
+    0%, 19% { transform: translate(0, 0) scale(0.4); opacity: 0; animation-timing-function: ease-out; }
+    21% { opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+    38% { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; animation-timing-function: ease-in; }
+    44%, 100% { transform: translate(var(--x), var(--y)) scale(0.2); opacity: 0; }
+}
+
+@keyframes firework-crackle {
+    0%, 37% { transform: translate(var(--x), var(--y)) scale(0.4); opacity: 0; }
+    38% { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+    47% { transform: translate(var(--to-x), var(--to-y)) scale(1); opacity: 1; animation-timing-function: ease-in; }
+    60%, 100% { transform: translate(var(--to-x), calc(var(--to-y) + 12px)) scale(0.3); opacity: 0; }
+}
+
+@keyframes firework-glow {
+    0%, 19% { transform: scale(0.2); opacity: 0; }
+    25% { transform: scale(1); opacity: 1; }
+    55%, 100% { transform: scale(1.1); opacity: 0; }
+}
